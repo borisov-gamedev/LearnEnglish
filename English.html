@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>English Practice</title>
+    <style>
+        :root {
+            --bg-color: #1a1e24;
+            --table-bg: #22272e;
+            --text-main: #c7cdd4;
+            --border-color: #373e47;
+            --accent-green: #2ea043;
+            --accent-red: #f85149;
+            --btn-bg: #343b44;
+            --btn-hover: #444c56;
+            --btn-blue: #1f6feb; 
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 15px 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 650px; /* Чуть расширил для двух колонок списков */
+            padding: 0 5px;
+        }
+
+        /* --- ТАБЛИЦА --- */
+        .table-container {
+            width: 100%;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px; 
+            background-color: var(--table-bg);
+            table-layout: fixed; 
+        }
+
+        th:nth-child(1), td:nth-child(1) { width: 12%; }
+        th:nth-child(2), td:nth-child(2) { width: 26%; }
+        th:nth-child(3), td:nth-child(3) { width: 26%; }
+        th:nth-child(4), td:nth-child(4) { width: 29%; }
+        th:nth-child(5), td:nth-child(5) { width: 7%; padding: 0; } 
+
+        th, td {
+            border: 1px solid var(--border-color);
+            padding: 5px 3px; 
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: #1e2329;
+            font-weight: 600;
+            text-align: center;
+            font-size: 12px;
+        }
+
+        .center { text-align: center; }
+        .bold { font-weight: bold; }
+
+        .flex-cell {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 2px;
+            height: 100%;
+        }
+
+        .pronouns-col {
+            text-align: left;
+            line-height: 1.1; 
+        }
+
+        .verb-col {
+            text-align: right;
+            flex-shrink: 1;
+            word-wrap: break-word;
+        }
+
+        .vertical-text-wrapper {
+            width: 12px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .vertical-text {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            white-space: nowrap;
+        }
+
+        /* --- ЗАДАНИЕ И ВВОД --- */
+        .task-box {
+            font-size: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: row; 
+            gap: 10px; 
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        input[type="text"] {
+            flex-grow: 1; 
+            width: auto;
+            background-color: #0d1117;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 14px;
+            border-radius: 6px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: #58a6ff;
+        }
+
+        input[type="text"]:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
+
+        .action-btn {
+            flex: 0 0 auto; 
+            min-width: 125px; 
+            background-color: var(--btn-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 14px 15px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .action-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .action-btn:not(:disabled):hover { background-color: var(--btn-hover); }
+        
+        .action-btn.success {
+            background-color: var(--accent-green);
+            color: #fff;
+            border-color: var(--accent-green);
+        }
+
+        /* --- КНОПКИ РЕЖИМОВ --- */
+        .mode-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .mode-btn {
+            flex: 1;
+            background-color: var(--btn-bg);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .mode-btn.active {
+            background-color: var(--btn-blue);
+            border-color: var(--btn-blue);
+            color: #ffffff;
+        }
+
+        /* --- ОБРАТНАЯ СВЯЗЬ И СЧЕТЧИК --- */
+        .feedback {
+            min-height: 40px;
+            font-size: 14px;
+            line-height: 1.4;
+            padding: 12px;
+            border-radius: 6px;
+            display: none;
+            margin-bottom: 20px;
+        }
+        .feedback.error {
+            background-color: rgba(248, 81, 73, 0.1);
+            border: 1px solid var(--accent-red);
+            color: #ff7b72;
+        }
+        .feedback.warning {
+            background-color: rgba(210, 153, 34, 0.1);
+            border: 1px solid #d29922;
+            color: #d29922;
+        }
+
+        .counter-box {
+            text-align: center;
+            background-color: var(--table-bg);
+            border: 1px solid var(--border-color);
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 30px; /* Отступ перед списками */
+        }
+        #scoreCount {
+            color: var(--accent-green);
+            font-weight: bold;
+            font-size: 18px;
+            margin-left: 5px;
+        }
+
+        /* --- СПИСКИ ГЛАГОЛОВ --- */
+        .verb-lists-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        .verb-column {
+            flex: 1;
+            background-color: var(--table-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 15px;
+        }
+
+        .verb-column h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 15px;
+            text-align: center;
+            color: #ffffff;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .verb-item {
+            font-size: 13px;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .verb-item .bold {
+            color: #ffffff; /* Выделяем английские слова ярче */
+        }
+
+        /* Адаптация */
+        @media (max-width: 600px) {
+            .verb-lists-container {
+                flex-direction: column; /* На телефонах списки друг под другом */
+            }
+        }
+
+        @media (max-width: 480px) {
+            table { font-size: 12px; } 
+            th, td { padding: 4px 2px; }
+            .task-box { font-size: 19px; }
+            input[type="text"] { padding: 14px 10px; font-size: 15px; }
+            .action-btn { padding: 14px 10px; font-size: 15px; min-width: 100px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <!-- ТАБЛИЦА -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th></th>
+                    <th>Вопрос</th>
+                    <th>Утверждение</th>
+                    <th>Отрицание</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                <!-- БУДУЩЕЕ ВРЕМЯ -->
+                <tr>
+                    <td class="center bold">Will</td>
+                    <td>
+                        <div class="flex-cell">
+                            <span class="pronouns-col">I<br>We<br>You<br>They<br>He<br>She</span>
+                            <span class="verb-col">love?</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="flex-cell">
+                            <span class="pronouns-col">I<br>We<br>You<br>They<br>He<br>She</span>
+                            <span class="verb-col">will love</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="flex-cell">
+                            <span class="pronouns-col">I<br>We<br>You<br>They<br>He<br>She</span>
+                            <span class="verb-col">will not love</span>
+                        </div>
+                    </td>
+                    <td class="center bold">
+                        <div class="vertical-text-wrapper">
+                            <div class="vertical-text">Будущее</div>
+                        </div>
+                    </td>
+                </tr>
+                <!-- НАСТОЯЩЕЕ ВРЕМЯ (DO) -->
+                <tr>
+                    <td class="center bold">Do</td>
+                    <td>
+                        <div class="flex-cell">
+                            <span class="pronouns-col">I<br>We<br>You<br>They</span>
+                            <span class="verb-col">love?</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="flex-cell">
+                            <span class="pronouns-col">I<br>We<br>You<br>They</span>
+                            <span class="verb-col">love</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="flex-cell">
+                            <span class="pronouns-col">I<br>We<br>You<br>They</span>
+                            <span class="verb-col">don't love</span>
+                        </div>
+                    </td>
+                    <td rowspan="2" class="center bold">
+                        <div class="vertical-text-wrapper">
+                            <div class="vertical-text">Настоящее</div>
+                        </div>
+                    </td>
+                </tr>
+                <!-- НАСТОЯЩЕЕ ВРЕМЯ (DOES) -->
+                <tr>
+                    <td class="center bold">Does</td>
+                    <td>
+                        <div class="flex-cell">
+                            <span class="pronouns-col">He<br>She</span>
+                            <span class="verb-col">love?</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="flex-cell">
+                            <span class="pronouns-col">He<br>She</span>
+                            <span class="verb-col">loves</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="flex-cell">
+                            <span class="pronouns-col">He<br>She</span>
+                            <span class="verb-col">doesn't love</span>
+                        </div>
+                    </td>
+                </tr>
+                <!-- ПРОШЕДШЕЕ ВРЕМЯ -->
+                <tr>
+                    <td class="center bold">Did</td>
+                    <td>
+                        <div class="flex-cell">
+                            <span class="pronouns-col">I<br>We<br>You<br>They<br>He<br>She</span>
+                            <span class="verb-col">love?</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="flex-cell">
+                            <span class="pronouns-col">I<br>We<br>You<br>They<br>He<br>She</span>
+                            <span class="verb-col">loved</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="flex-cell">
+                            <span class="pronouns-col">I<br>We<br>You<br>They<br>He<br>She</span>
+                            <span class="verb-col">didn't love</span>
+                        </div>
+                    </td>
+                    <td class="center bold">
+                        <div class="vertical-text-wrapper">
+                            <div class="vertical-text">Прошедшее</div>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- ПРАКТИКА (ПРЕДЛОЖЕНИЕ И ВВОД) -->
+    <div class="task-box" id="taskText">Загрузка...</div>
+
+    <div class="input-group">
+        <input type="text" id="answerInput" placeholder="Введите перевод..." autocomplete="off">
+        <button id="submitBtn" class="action-btn">Проверить</button>
+    </div>
+
+    <!-- РЕЖИМЫ -->
+    <div class="mode-toggle">
+        <button id="mode-ru-en" class="mode-btn active" onclick="app.setMode('ru-en')">ru -> en</button>
+        <button id="mode-en-ru" class="mode-btn" onclick="app.setMode('en-ru')">en -> ru</button>
+    </div>
+
+    <!-- ОШИБКИ И СЧЕТЧИК -->
+    <div id="feedbackBox" class="feedback"></div>
+
+    <div class="counter-box">
+        Правильных предложений: <span id="scoreCount">0</span>
+    </div>
+
+    <!-- СПИСКИ ГЛАГОЛОВ -->
+    <div class="verb-lists-container">
+        
+        <!-- Правильные глаголы -->
+        <div class="verb-column">
+            <h3>Топ правильных глаголов</h3>
+            <div class="verb-item"><span class="bold">allow</span> - позволять</div>
+            <div class="verb-item"><span class="bold">answer</span> - отвечать</div>
+            <div class="verb-item"><span class="bold">appear</span> - появляться</div>
+            <div class="verb-item"><span class="bold">ask</span> - спрашивать</div>
+            <div class="verb-item"><span class="bold">believe</span> - верить, доверять</div>
+            <div class="verb-item"><span class="bold">call</span> - звонить</div>
+            <div class="verb-item"><span class="bold">carry</span> - нести</div>
+            <div class="verb-item"><span class="bold">change</span> - менять</div>
+            <div class="verb-item"><span class="bold">close</span> - закрывать</div>
+            <div class="verb-item"><span class="bold">cook</span> - готовить</div>
+            <div class="verb-item"><span class="bold">cry</span> - кричать, плакать</div>
+            <div class="verb-item"><span class="bold">decide</span> - решать</div>
+            <div class="verb-item"><span class="bold">explain</span> - объяснять</div>
+            <div class="verb-item"><span class="bold">finish</span> - заканчивать</div>
+            <div class="verb-item"><span class="bold">happen</span> - случаться, происходить</div>
+            <div class="verb-item"><span class="bold">hate</span> - ненавидеть</div>
+            <div class="verb-item"><span class="bold">help</span> - помогать</div>
+            <div class="verb-item"><span class="bold">hope</span> - надеяться</div>
+            <div class="verb-item"><span class="bold">laugh</span> - смеяться</div>
+            <div class="verb-item"><span class="bold">like</span> - нравиться, любить</div>
+            <div class="verb-item"><span class="bold">listen</span> - слушать</div>
+            <div class="verb-item"><span class="bold">live</span> - жить</div>
+            <div class="verb-item"><span class="bold">look</span> - смотреть</div>
+            <div class="verb-item"><span class="bold">love</span> - любить</div>
+            <div class="verb-item"><span class="bold">move</span> - двигать, переезжать</div>
+            <div class="verb-item"><span class="bold">need</span> - нуждаться, быть необходимым</div>
+            <div class="verb-item"><span class="bold">offer</span> - предлагать</div>
+            <div class="verb-item"><span class="bold">open</span> - открывать</div>
+            <div class="verb-item"><span class="bold">play</span> - играть</div>
+            <div class="verb-item"><span class="bold">prefer</span> - предпочитать</div>
+            <div class="verb-item"><span class="bold">promise</span> - обещать</div>
+            <div class="verb-item"><span class="bold">remember</span> - помнить, вспоминать</div>
+            <div class="verb-item"><span class="bold">save</span> - спасать, экономить, копить</div>
+            <div class="verb-item"><span class="bold">smile</span> - улыбаться</div>
+            <div class="verb-item"><span class="bold">start</span> - начинать</div>
+            <div class="verb-item"><span class="bold">stay</span> - оставаться, останавливаться (в отеле)</div>
+            <div class="verb-item"><span class="bold">stop</span> - останавливать(ся)</div>
+            <div class="verb-item"><span class="bold">study</span> - изучать</div>
+            <div class="verb-item"><span class="bold">talk</span> - говорить, разговаривать</div>
+            <div class="verb-item"><span class="bold">translate</span> - переводить</div>
+            <div class="verb-item"><span class="bold">travel</span> - путешествовать</div>
+            <div class="verb-item"><span class="bold">use</span> - использовать</div>
+            <div class="verb-item"><span class="bold">visit</span> - посещать</div>
+            <div class="verb-item"><span class="bold">wait</span> - ждать</div>
+            <div class="verb-item"><span class="bold">walk</span> - гулять, ходить пешком</div>
+            <div class="verb-item"><span class="bold">want</span> - хотеть</div>
+            <div class="verb-item"><span class="bold">wash</span> - мыть</div>
+            <div class="verb-item"><span class="bold">watch</span> - смотреть</div>
+            <div class="verb-item"><span class="bold">work</span> - работать</div>
+            <div class="verb-item"><span class="bold">worry</span> - беспокоиться</div>
+        </div>
+
+        <!-- Неправильные глаголы -->
+        <div class="verb-column">
+            <h3>Топ НЕправильных глаголов</h3>
+            <div class="verb-item"><span class="bold">be was / were been</span> - быть, находиться</div>
+            <div class="verb-item"><span class="bold">break broke broken</span> - ломать, разбивать</div>
+            <div class="verb-item"><span class="bold">build built built</span> - строить</div>
+            <div class="verb-item"><span class="bold">buy bought bought</span> - покупать</div>
+            <div class="verb-item"><span class="bold">choose chose chosen</span> - выбирать</div>
+            <div class="verb-item"><span class="bold">come came come</span> - приходить, приезжать</div>
+            <div class="verb-item"><span class="bold">cost cost cost</span> - стоить, обходиться (по цене)</div>
+            <div class="verb-item"><span class="bold">cut cut cut</span> - резать, порезаться</div>
+            <div class="verb-item"><span class="bold">do did done</span> - делать</div>
+            <div class="verb-item"><span class="bold">drink drank drunk</span> - пить</div>
+            <div class="verb-item"><span class="bold">drive drove driven</span> - водить (автомобиль)</div>
+            <div class="verb-item"><span class="bold">eat ate eaten</span> - есть (принимать пищу)</div>
+            <div class="verb-item"><span class="bold">fall fell fallen</span> - падать</div>
+            <div class="verb-item"><span class="bold">feel felt felt</span> - чувствовать, чувствовать себя</div>
+            <div class="verb-item"><span class="bold">find found found</span> - находить</div>
+            <div class="verb-item"><span class="bold">forget forgot forgotten</span> - забывать</div>
+            <div class="verb-item"><span class="bold">get got got</span> - получать, доставать (добывать)</div>
+            <div class="verb-item"><span class="bold">give gave given</span> - давать, дарить</div>
+            <div class="verb-item"><span class="bold">go went gone</span> - идти</div>
+            <div class="verb-item"><span class="bold">have had had</span> - иметь</div>
+            <div class="verb-item"><span class="bold">hear heard heard</span> - слышать</div>
+            <div class="verb-item"><span class="bold">know knew known</span> - знать</div>
+            <div class="verb-item"><span class="bold">leave left left</span> - оставлять, покидать, уезжать, уходить</div>
+            <div class="verb-item"><span class="bold">lose lost lost</span> - терять, проигрывать</div>
+            <div class="verb-item"><span class="bold">make made made</span> - делать, изготавливать</div>
+            <div class="verb-item"><span class="bold">meet met met</span> - встречать, встречаться, знакомиться</div>
+            <div class="verb-item"><span class="bold">pay paid paid</span> - платить</div>
+            <div class="verb-item"><span class="bold">put put put</span> - класть, ставить, помещать</div>
+            <div class="verb-item"><span class="bold">read read read</span> - читать</div>
+            <div class="verb-item"><span class="bold">run ran run</span> - бегать</div>
+            <div class="verb-item"><span class="bold">say said said</span> - сказать, говорить</div>
+            <div class="verb-item"><span class="bold">see saw seen</span> - видеть, смотреть</div>
+            <div class="verb-item"><span class="bold">sell sold sold</span> - продавать</div>
+            <div class="verb-item"><span class="bold">send sent sent</span> - отправлять, посылать</div>
+            <div class="verb-item"><span class="bold">sing sang sung</span> - петь</div>
+            <div class="verb-item"><span class="bold">sit sat sat</span> - сидеть</div>
+            <div class="verb-item"><span class="bold">sleep slept slept</span> - спать</div>
+            <div class="verb-item"><span class="bold">speak spoke spoken</span> - разговаривать</div>
+            <div class="verb-item"><span class="bold">spend spent spent</span> - тратить (напр. деньги), проводить (время)</div>
+            <div class="verb-item"><span class="bold">stand stood stood</span> - стоять</div>
+            <div class="verb-item"><span class="bold">swim swam swum</span> - плавать</div>
+            <div class="verb-item"><span class="bold">take took taken</span> - взять, брать</div>
+            <div class="verb-item"><span class="bold">teach taught taught</span> - учить (кого-то), обучать (кого-то)</div>
+            <div class="verb-item"><span class="bold">tell told told</span> - говорить, рассказывать</div>
+            <div class="verb-item"><span class="bold">think thought thought</span> - думать</div>
+            <div class="verb-item"><span class="bold">understand understood understood</span> - понимать</div>
+            <div class="verb-item"><span class="bold">wake woke woken</span> - просыпаться, будить (wake up)</div>
+            <div class="verb-item"><span class="bold">wear wore worn</span> - носить одежду, быть одетым в</div>
+            <div class="verb-item"><span class="bold">win won won</span> - выигрывать</div>
+            <div class="verb-item"><span class="bold">write wrote written</span> - писать</div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+const pronouns = [
+    { en: 'I', ru: 'Я' }, { en: 'We', ru: 'Мы' }, { en: 'You', ru: 'Вы' }, 
+    { en: 'They', ru: 'Они' }, { en: 'He', ru: 'Он' }, { en: 'She', ru: 'Она' }
+];
+
+const verbs = [
+    { en: 'work', v2: 'worked', v3s: 'works', ru: 'работать', 
+      ru_past: { i: 'работал', we: 'работали', you: 'работали', they: 'работали', he: 'работал', she: 'работала' },
+      ru_pres: { i: 'работаю', we: 'работаем', you: 'работаете', they: 'работают', he: 'работает', she: 'работает' } },
+    { en: 'play', v2: 'played', v3s: 'plays', ru: 'играть',
+      ru_past: { i: 'играл', we: 'играли', you: 'играли', they: 'играли', he: 'играл', she: 'играла' },
+      ru_pres: { i: 'играю', we: 'играем', you: 'играете', they: 'играют', he: 'играет', she: 'играет' } },
+    { en: 'open', v2: 'opened', v3s: 'opens', ru: 'открывать',
+      ru_past: { i: 'открывал', we: 'открывали', you: 'открывали', they: 'открывали', he: 'открывал', she: 'открывала' },
+      ru_pres: { i: 'открываю', we: 'открываем', you: 'открываете', they: 'открывают', he: 'открывает', she: 'открывает' } },
+    { en: 'know', v2: 'knew', v3s: 'knows', ru: 'знать',
+      ru_past: { i: 'знал', we: 'знали', you: 'знали', they: 'знали', he: 'знал', she: 'знала' },
+      ru_pres: { i: 'знаю', we: 'знаем', you: 'знаете', they: 'знают', he: 'знает', she: 'знает' } },
+    { en: 'go', v2: 'went', v3s: 'goes', ru: 'идти',
+      ru_past: { i: 'ходил', we: 'ходили', you: 'ходили', they: 'ходили', he: 'ходил', she: 'ходила' },
+      ru_pres: { i: 'иду', we: 'идем', you: 'идете', they: 'идут', he: 'идет', she: 'идет' } }
+];
+
+const tenses = ['past', 'present', 'future'];
+const forms = ['aff', 'neg', 'que'];
+
+const app = {
+    state: 'check', 
+    lastClick: 0,
+    currentTask: {},
+    currentMode: 'ru-en',
+    score: 0, 
+
+    init() {
+        this.score = parseInt(localStorage.getItem('englishScore')) || 0;
+        
+        this.input = document.getElementById('answerInput');
+        this.btn = document.getElementById('submitBtn');
+        this.taskEl = document.getElementById('taskText');
+        this.feedback = document.getElementById('feedbackBox');
+        this.scoreEl = document.getElementById('scoreCount'); 
+        
+        this.scoreEl.textContent = this.score;
+
+        this.input.addEventListener('input', () => {
+            if (this.state === 'check') {
+                this.btn.disabled = this.input.value.trim() === '';
+            }
+        });
+
+        this.input.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !this.btn.disabled) this.handleClick();
+        });
+
+        this.btn.addEventListener('click', () => this.handleClick());
+
+        this.generate();
+    },
+
+    setMode(mode) {
+        this.currentMode = mode;
+        document.getElementById('mode-ru-en').classList.toggle('active', mode === 'ru-en');
+        document.getElementById('mode-en-ru').classList.toggle('active', mode === 'en-ru');
+        this.generate(); 
+    },
+
+    handleClick() {
+        const now = Date.now();
+        if (now - this.lastClick < 300) return; 
+        this.lastClick = now;
+
+        if (this.state === 'check') {
+            this.checkAnswer();
+        } else {
+            this.generate();
+        }
+    },
+
+    getRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; },
+
+    generate() {
+        this.state = 'check';
+        this.btn.textContent = 'Проверить';
+        this.btn.className = 'action-btn';
+        this.btn.disabled = true;
+        
+        this.input.value = '';
+        this.input.disabled = false;
+        
+        this.feedback.style.display = 'none';
+        this.feedback.className = 'feedback';
+        this.input.focus();
+
+        const p = this.getRandom(pronouns);
+        const v = this.getRandom(verbs);
+        const t = this.getRandom(tenses);
+        const f = this.getRandom(forms);
+        
+        let en = [], ru = "";
+        const isThird = (p.en === 'He' || p.en === 'She');
+        const pid = p.en.toLowerCase();
+
+        if (t === 'future') {
+            const futureAux = { i: 'буду', we: 'будем', you: 'будете', they: 'будут', he: 'будет', she: 'будет' };
+            const auxRu = futureAux[pid];
+
+            if (f === 'aff') {
+                en.push(`${p.en} will ${v.en}`);
+                ru = `${p.ru} ${auxRu} ${v.ru}`;
+            } else if (f === 'neg') {
+                en.push(`${p.en} will not ${v.en}`, `${p.en} won't ${v.en}`);
+                ru = `${p.ru} не ${auxRu} ${v.ru}`;
+            } else {
+                en.push(`Will ${p.en} ${v.en}?`);
+                ru = `${p.ru} ${auxRu} ${v.ru}?`;
+            }
+        } 
+        else if (t === 'present') {
+            if (f === 'aff') {
+                en.push(`${p.en} ${isThird ? v.v3s : v.en}`);
+                ru = `${p.ru} ${v.ru_pres[pid]}`;
+            } else if (f === 'neg') {
+                const aux = isThird ? 'does not' : 'do not';
+                const auxShort = isThird ? "doesn't" : "don't";
+                en.push(`${p.en} ${aux} ${v.en}`, `${p.en} ${auxShort} ${v.en}`);
+                ru = `${p.ru} не ${v.ru_pres[pid]}`;
+            } else {
+                const aux = isThird ? 'Does' : 'Do';
+                en.push(`${aux} ${p.en} ${v.en}?`);
+                ru = `${p.ru} ${v.ru_pres[pid]}?`;
+            }
+        } 
+        else if (t === 'past') {
+            if (f === 'aff') {
+                en.push(`${p.en} ${v.v2}`);
+                ru = `${p.ru} ${v.ru_past[pid]}`;
+            } else if (f === 'neg') {
+                en.push(`${p.en} did not ${v.en}`, `${p.en} didn't ${v.en}`);
+                ru = `${p.ru} не ${v.ru_past[pid]}`;
+            } else {
+                en.push(`Did ${p.en} ${v.en}?`);
+                ru = `${p.ru} ${v.ru_past[pid]}?`;
+            }
+        }
+
+        this.currentTask = { en, ru, targetEnWords: en[0].replace('?','').toLowerCase().split(' ') };
+        
+        const mode = this.currentMode;
+        if (mode === 'ru-en') {
+            this.taskEl.textContent = ru;
+            this.currentTask.answers = en;
+        } else {
+            this.taskEl.textContent = en[0];
+            this.currentTask.answers = [ru, ru.replace('?', '')]; 
+        }
+    },
+
+    cleanStr(s) {
+        return s.toLowerCase().replace(/[^a-zа-яё ]/g, '').replace(/\s+/g, ' ').trim();
+    },
+
+    checkAnswer() {
+        const userInput = this.input.value;
+        const cleanUser = this.cleanStr(userInput);
+        const mode = this.currentMode;
+        
+        let isCorrect = false;
+        let typoTarget = null;
+        let targetToShow = this.currentTask.answers[0]; 
+
+        for (let ans of this.currentTask.answers) {
+            if (cleanUser === this.cleanStr(ans)) {
+                isCorrect = true; break;
+            }
+        }
+
+        if (!isCorrect) {
+            for (let ans of this.currentTask.answers) {
+                const cleanAns = this.cleanStr(ans);
+                if (this.levenshtein(cleanUser, cleanAns) <= 2 && cleanUser.length > 3) {
+                    isCorrect = true;
+                    typoTarget = ans;
+                    break;
+                }
+            }
+        }
+
+        if (isCorrect) {
+            this.setSuccess(typoTarget);
+        } else {
+            this.setError(cleanUser, mode, targetToShow);
+        }
+    },
+
+    setSuccess(typoTarget) {
+        this.score++;
+        localStorage.setItem('englishScore', this.score);
+        this.scoreEl.textContent = this.score;
+
+        this.input.disabled = true;
+
+        if (typoTarget) {
+            this.state = 'next';
+            this.btn.textContent = 'Следующее';
+            this.btn.className = 'action-btn success';
+            this.btn.disabled = false;
+            
+            this.feedback.style.display = 'block';
+            this.feedback.className = 'feedback warning';
+            this.feedback.innerHTML = `Засчитано, но есть опечатка.<br>Правильно: <b>${typoTarget}</b>`;
+        } else {
+            this.state = 'next';
+            this.btn.textContent = 'Верно!';
+            this.btn.className = 'action-btn success';
+            this.btn.disabled = true; 
+            
+            this.feedback.style.display = 'none';
+            
+            setTimeout(() => {
+                this.generate();
+            }, 400); 
+        }
+    },
+
+    setError(userStr, mode, targetStr) {
+        let errorMsg = "Неправильный перевод.";
+
+        if (mode === 'ru-en') {
+            const userWords = userStr.split(' ');
+            const targetWords = this.cleanStr(targetStr).split(' ');
+            
+            const hasDo = userWords.includes('do') || userWords.includes('dont');
+            const hasDoes = userWords.includes('does') || userWords.includes('doesnt');
+            const hasDid = userWords.includes('did') || userWords.includes('didnt');
+            const hasWill = userWords.includes('will') || userWords.includes('wont');
+
+            if (targetWords.includes('did') && (hasDo || hasDoes || hasWill)) {
+                errorMsg = "Неверное время. В прошедшем нужен глагол <b>did</b>.";
+            } else if ((targetWords.includes('do') || targetWords.includes('does')) && (hasDid || hasWill)) {
+                errorMsg = "Неверное время. В настоящем нужны <b>do / does</b>.";
+            } else if (targetWords.includes('does') && hasDo) {
+                errorMsg = "Для He/She/It используется <b>does</b>, а не do.";
+            } 
+            else if (targetWords.some(w => w.endsWith('s') && !['does','is','was'].includes(w))) {
+                const targetVerb = targetWords.find(w => w.endsWith('s') && !['does'].includes(w));
+                const baseVerb = targetVerb.slice(0, -1); 
+                if (userWords.includes(baseVerb)) {
+                    errorMsg = "Вы забыли окончание <b>-s</b> у глагола (для He/She).";
+                }
+            }
+            else if (userWords.length === targetWords.length) {
+                const sortedUser = [...userWords].sort().join('');
+                const sortedTarget = [...targetWords].sort().join('');
+                if (sortedUser === sortedTarget) {
+                    errorMsg = "Слова правильные, но нарушен порядок слов.";
+                } else {
+                    errorMsg = "Неправильно построено предложение или не то слово.";
+                }
+            } else {
+                errorMsg = "Неправильно построено предложение или пропущено слово.";
+            }
+        }
+
+        this.feedback.style.display = 'block';
+        this.feedback.className = 'feedback error';
+        this.feedback.innerHTML = `${errorMsg}<br>Правильный ответ: <b>${targetStr}</b>`;
+        
+        this.state = 'next';
+        this.btn.textContent = 'Следующее';
+        this.input.disabled = true; 
+        
+        this.btn.disabled = true;
+        setTimeout(() => { 
+            this.btn.disabled = false; 
+        }, 500);
+    },
+
+    levenshtein(a, b) {
+        if (a.length === 0) return b.length;
+        if (b.length === 0) return a.length;
+        const matrix = Array.from({ length: b.length + 1 }, (_, i) => [i]);
+        for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+        for (let i = 1; i <= b.length; i++) {
+            for (let j = 1; j <= a.length; j++) {
+                if (b.charAt(i - 1) === a.charAt(j - 1)) {
+                    matrix[i][j] = matrix[i - 1][j - 1];
+                } else {
+                    matrix[i][j] = Math.min(matrix[i - 1][j - 1] + 1, matrix[i][j - 1] + 1, matrix[i - 1][j] + 1);
+                }
+            }
+        }
+        return matrix[b.length][a.length];
+    }
+};
+
+window.onload = () => app.init();
+</script>
+</body>
+</html>
